@@ -111,12 +111,12 @@
   .plan-table thead th.fund-col{text-align:left;min-width:200px}
   .plan-table thead .group-h{background:var(--theme-neutral-border-primary-default)}
   /* Dark theme: the grouped header band (Average annual total return /
-     Total expense ratio) uses neutral-700 (#454452). */
+     Total expense ratio) uses Neutral 800 (#2E2D38). */
   :root[data-theme="dark"] #portfolio-panel-investments .plan-table thead .group-h{
-    background:var(--theme-colors-neutral-700);
-    border-color:var(--theme-colors-neutral-700);
+    background:var(--neutral-surface-layer-02);
+    border-color:var(--neutral-surface-layer-02);
   }
-  .plan-table thead .sub-h{font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-subtle);background:var(--neutral-surface-layer-03)}
+  .plan-table thead .sub-h{font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-subtle);background:var(--neutral-surface-layer-03);text-align:center;vertical-align:middle}
   .plan-table tbody td{text-align:center;padding:var(--core-space-3) var(--core-space-2);border:1px solid var(--theme-neutral-border-primary-default);vertical-align:middle;font-variant-numeric:tabular-nums}
   .plan-table tbody td.fund-cell{text-align:left;white-space:normal;min-width:220px}
   .plan-table .fund-title{font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default);font-size:var(--typography-body-md-size);display:block;overflow-wrap:anywhere;word-break:break-word;line-height:var(--typography-body-md-line-height)}
