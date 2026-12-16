@@ -21,7 +21,10 @@ export default function Dashboard() {
   return (
     <div className="page-body">
       <div className="hi-bar">
-        <h1>Hi {first} 👋</h1>
+        <div>
+          <h1>Dashboard</h1>
+          <p className="pr-intro">Hi, {first}! 👋 Here's an overview of your retirement savings and plans.</p>
+        </div>
       </div>
       <div className="dash-layout">
         <div className="dash-main">
