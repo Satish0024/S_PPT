@@ -12,7 +12,7 @@ const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 const GAP = 8
 const EDGE = 8
 
-function FieldTip({ tooltip, id, placement = 'top' }) {
+export function FieldTip({ tooltip, id, placement = 'top' }) {
   const btnRef = useRef(null)
   const bubbleRef = useRef(null)
   const [open, setOpen] = useState(false)
@@ -150,7 +150,8 @@ export default function Field({ label, required, note, noteClass, tooltip, toolt
       {cloneElement(children, {
         id,
         ...(required ? { required: true } : null),
-        ...(invalid ? { 'aria-invalid': true, 'aria-describedby': noteId } : null)
+        ...(note ? { 'aria-describedby': noteId } : null),
+        ...(invalid ? { 'aria-invalid': true } : null)
       })}
       <FieldNote note={note} noteClass={noteClass} id={noteId} />
     </div>

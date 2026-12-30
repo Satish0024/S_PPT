@@ -7,7 +7,6 @@ import {
   faHeart,
   faLandmark,
   faPen,
-  faTags,
   faTrash,
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
@@ -16,8 +15,6 @@ import AddBeneficiary from '../components/profile/AddBeneficiary.jsx'
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
-import { useSortableRows } from '../hooks/useSortableRows'
-import SortTh from '../components/common/SortTh.jsx'
 import {
   Flag,
   NameFields,
@@ -34,7 +31,6 @@ import {
 } from '../components/profile/ProfileFields.jsx'
 import {
   ACCOUNT_TYPES,
-  CLASS_TABS,
   PROFILE_SECTIONS,
   ageLabel,
   emptyBeneficiary,
@@ -51,7 +47,6 @@ const NAV = [
   { id: 'personal', label: 'Personal Details', icon: faHeart },
   { id: 'bank', label: 'Bank Details', icon: faLandmark },
   { id: 'employment', label: 'Employment Information', icon: faBriefcase },
-  { id: 'classification', label: 'Employee Classification', icon: faTags },
   { id: 'beneficiary', label: 'Beneficiary Details', icon: faUsers }
 ]
 
@@ -239,15 +234,9 @@ function EmploymentView({ data, editing, set }) {
             onChange={(v) => set('payrollFrequency', v)}
           />
           <TextField label="Date Of Hire" value={e.hireDate} onChange={(v) => set('hireDate', v)} />
-          <TextField label="Ownership %" value={e.ownership} onChange={(v) => set('ownership', v)} />
         </ProfileBlock>
         <ProfileBlock title="Status Flags" form>
           <SelectField label="Pending QDRO" value={e.qdro} options={['Yes', 'No']} onChange={(v) => set('qdro', v)} />
-          <SelectField label="Family Member Of Owner" value={e.familyMember} options={['Yes', 'No']} onChange={(v) => set('familyMember', v)} />
-          <SelectField label="Officer" value={e.officer} options={['Yes', 'No']} onChange={(v) => set('officer', v)} />
-          <SelectField label="HCE" value={e.hce} options={['Yes', 'No']} onChange={(v) => set('hce', v)} />
-          <SelectField label="Key Employee" value={e.keyEmployee} options={['Yes', 'No']} onChange={(v) => set('keyEmployee', v)} />
-          <SelectField label="Insider / Restricted" value={e.insider} options={['Yes', 'No']} onChange={(v) => set('insider', v)} />
         </ProfileBlock>
         <ProfileBlock title="Rehire" form>
           <TextField label="Most Recent Rehire" value={e.rehireDate} onChange={(v) => set('rehireDate', v)} />
@@ -262,7 +251,6 @@ function EmploymentView({ data, editing, set }) {
         <div className="pr-rows">
           <Row label="Payroll Frequency" value={e.payrollFrequency} />
           <Row label="Date Of Hire" value={e.hireDate} />
-          <Row label="Ownership %" value={e.ownership} />
         </div>
       </ProfileBlock>
       <ProfileBlock title="Rehire">
@@ -274,79 +262,9 @@ function EmploymentView({ data, editing, set }) {
       <ProfileBlock title="Status Flags">
         <div className="pr-flags">
           <Flag label="QDRO" on={e.qdro} />
-          <Flag label="Family Member Of Owner" on={e.familyMember} />
-          <Flag label="Officer" on={e.officer} />
-          <Flag label="HCE" on={e.hce} />
-          <Flag label="Key Employee" on={e.keyEmployee} />
-          <Flag label="Insider / Restricted" on={e.insider} />
         </div>
       </ProfileBlock>
     </div>
-  )
-}
-
-function ClassificationView({ data }) {
-  const [tab, setTab] = useState(CLASS_TABS[0])
-  const row = data[tab] || data.Location
-  return (
-    <div className="pr-stack">
-      <div className="pr-class-tabs" role="tablist">
-        {CLASS_TABS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={tab === name}
-            className={tab === name ? 'on' : ''}
-            onClick={() => setTab(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <ProfileBlock title="Current">
-        <div className="pr-rows">
-          <Row label="Type" value={row.type} />
-          <Row label="Code" value={row.code} />
-          <Row label="Name" value={row.name} />
-          <Row label="Start Date" value={row.start} />
-          <Row label="End Date" value={row.end} />
-        </div>
-      </ProfileBlock>
-      <ClassificationHistory history={row.history} />
-    </div>
-  )
-}
-
-function ClassificationHistory({ history }) {
-  const rows = useMemo(() => (history || []).map((item, i) => ({ ...item, _key: `${item.code}-${i}` })), [history])
-  const { sortedRows, sortKey, sortDir, toggleSort } = useSortableRows(rows)
-
-  return (
-    <ProfileBlock title="History">
-      <div className="table-wrap pr-table pr-class-history t-stack-wrap">
-        <table className="t-stack">
-          <thead>
-            <tr>
-              <SortTh label="Type" sortKeyName="type" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <SortTh label="Code" sortKeyName="code" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <SortTh label="Start Date" sortKeyName="start" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-              <SortTh label="End Date" sortKeyName="end" sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
-            </tr>
-          </thead>
-          <tbody>
-            {sortedRows.map((item) => (
-              <tr key={item._key}>
-                <td data-label="Type">{item.type}</td>
-                <td data-label="Code">{item.code}</td>
-                <td data-label="Start date">{item.start || '—'}</td>
-                <td data-label="End date">{item.end || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </ProfileBlock>
   )
 }
 
@@ -654,7 +572,7 @@ export default function Profile() {
           })}
         </nav>
 
-        <div className={`pr-main${section === 'classification' ? ' pr-main-wide' : ''}`}>
+        <div className="pr-main">
           <section className="panel pr-panel" ref={panelRef}>
             <p className="sr-only" role="status" aria-live="polite">{status}</p>
             {section === 'personal' && (
@@ -712,7 +630,6 @@ export default function Profile() {
               />
             )}
             {section === 'employment' && <EmploymentView data={live} editing={editing} set={setField} />}
-            {section === 'classification' && <ClassificationView data={record.classifications} />}
             {section === 'beneficiary' && (
               <BeneficiaryTable
                 primary={record.beneficiaries.primary}

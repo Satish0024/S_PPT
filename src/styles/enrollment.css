@@ -440,6 +440,7 @@ button.opt { width:100%; text-align:left; color:inherit; appearance:none; -webki
 .enroll-form .srow{align-items:flex-start}
 .enroll-form .smeta{display:flex;flex-direction:column;gap:var(--core-space-1);min-width:0;padding-right:var(--core-space-0)}
 .enroll-form .sname{font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold)}
+.enroll-form .shelp b{font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-default)}
 .enroll-form .shelp{font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-medium);color:var(--neutral-text-subtle);line-height:var(--typography-caption-line-height)}
 .enroll-form .srow .sval{flex:0 0 auto;margin-top:var(--core-space-1)}
 .enroll-form .srow .sval input{width:72px}
@@ -511,18 +512,24 @@ button.opt { width:100%; text-align:left; color:inherit; appearance:none; -webki
 .inv-empty p{margin:var(--core-space-0);font-size:var(--typography-body-md-size);color:var(--neutral-text-subtle);font-weight:var(--typography-font-weight-semibold)}
 .inv-empty .btn{width:auto}
 .inv-form .sval{display:flex;align-items:center;gap:var(--core-space-2)}
-.inv-toggle{display:inline-flex;align-items:center;gap:var(--core-space-3);font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);font-weight:var(--typography-font-weight-regular);color:var(--neutral-text-default);cursor:pointer;margin:var(--core-space-0)}
-.inv-toggle input{position:absolute;opacity:0;width:0;height:0}
+.inv-toggle{display:inline-flex;align-items:center;gap:var(--core-space-3);font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);font-weight:var(--typography-font-weight-regular);color:var(--neutral-text-default);cursor:pointer;margin:var(--core-space-0);position:relative}
+/* The real checkbox is the touch target: transparent, centred over the control and
+   at least 44 x 44 (WCAG 2.5.5 / 2.5.8), while the drawn track is 40 x 24. */
+.inv-toggle input[type="checkbox"]{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;
+  width:100%;min-width:44px;height:44px;margin:0;opacity:0;cursor:pointer}
+.inv-toggle input[type="checkbox"]:disabled{opacity:0;cursor:not-allowed}
 .inv-toggle .switch{
-  /* CORE .cds-switch-track: 32 × 16, neutral-500 off / brand on */
-  width:var(--core-space-8);height:var(--core-space-4);border-radius:var(--core-radius-full);background:var(--theme-colors-neutral-500);position:relative;flex:0 0 auto;transition:background var(--core-motion-duration-base)
+  /* 40 × 24 so the drawn track alone meets WCAG 2.5.8 (CORE .cds-switch-track is still
+     32 × 16), neutral-500 off / brand on; 20px knob, 2px inset, 16px travel */
+  width:var(--core-space-10);height:var(--core-space-6);border-radius:var(--core-radius-full);background:var(--theme-colors-neutral-500);position:relative;flex:0 0 auto;transition:background var(--core-motion-duration-base)
 }
 .inv-toggle:hover .switch{background:var(--theme-colors-neutral-600)}
 .inv-toggle.on:hover .switch{background:color-mix(in srgb,var(--brand-background-primary-strong) 88%,white)}
 .inv-toggle.on:active .switch{background:color-mix(in srgb,var(--brand-background-primary-strong) 78%,white)}
 .inv-toggle input:focus-visible + .switch{box-shadow:0 0 0 2px var(--neutral-surface-layer-01),0 0 0 calc(2px + var(--core-focusRing-width)) var(--cds-focus-color)}
 .inv-toggle .switch::after{
-  content:"";position:absolute;top:2px;left:2px;width:var(--core-space-3);height:var(--core-space-3);border-radius:var(--core-radius-full);background:var(--neutral-surface-layer-01);
+  content:"";position:absolute;top:2px;left:2px;width:var(--core-space-5);height:var(--core-space-5);border-radius:var(--core-radius-full);background:var(--neutral-surface-layer-01);
   box-shadow:var(--core-elevation-1);transition:transform var(--core-motion-duration-base)
 }
 .inv-toggle.on .switch{background:var(--brand-background-primary-strong)}
@@ -834,26 +841,109 @@ button.opt { width:100%; text-align:left; color:inherit; appearance:none; -webki
 .inv-sdb-row .text-link{font-size:inherit}
 
 
-/* Story 308511: per-source deferral fields (Dollar / Percentage / Both), each a
-   style-guide Input Group with label + info, and Min/Max (or error) under it. */
-.source .src-fields{display:flex;align-items:flex-start;justify-content:flex-end;gap:var(--core-space-4);flex-shrink:0}
-.source .src-field{display:block;width:196px}
-.source .src-field .txn-field{gap:var(--core-space-2);flex:none}
-.source .src-field .txn-field > label{display:flex;align-items:center;gap:var(--core-space-1);font-size:var(--typography-label-size);font-weight:var(--typography-label-weight);line-height:var(--typography-label-line-height);color:var(--neutral-text-subtle)}
-.source .src-field .note{display:block;font-size:var(--typography-helper-size);line-height:var(--typography-helper-line-height);color:var(--neutral-text-subtle)}
-.source .src-field .note.err{color:var(--semantics-critical-text)}
-@media (max-width:767px){
-  .source .srow{flex-direction:column;gap:var(--core-space-3)}
-  .source .src-fields{justify-content:flex-start;flex-wrap:wrap;width:100%}
-  .source .src-field{width:calc(50% - var(--core-space-2));min-width:140px}
-}
-
 /* Deferral card, auto increase and nav share one width so the page edges line up */
 .enroll-simple .enroll-narrow{max-width:none}
-.enroll-simple .source .smeta{max-width:60ch}
 
 /* Unit toggle (Admin "Both"): label + info on the left, style-guide Toggle
    Group on the right; one field below whose addon follows the unit. */
 .txn-field-head{display:flex;align-items:center;justify-content:space-between;gap:var(--core-space-2);margin-bottom:var(--core-space-1)}
 .txn-field-head > label{margin-bottom:0}
-.source .src-field{width:240px}
+
+/* Combined deferral limit: one 100% shared by every source. The bar shows what
+   each source uses and what is left; past 100% it turns critical. */
+/* It sits in the card header, which stays under the page header while the sources
+   scroll, so the total is in view whichever source is being typed in. */
+.enroll-form{--dl-top:calc(var(--core-layout-header-height) - 1px)} /* 1px under the header, so no gap shows */
+.enroll-simple .enroll-form-head{position:sticky;top:var(--dl-top);z-index:2;margin:var(--core-space-0) calc(var(--core-space-4) * -1);padding-inline:var(--core-space-4);background:var(--neutral-surface-layer-01)}
+.dl{display:flex;align-items:center;gap:var(--core-space-3);margin-left:auto}
+
+/* Story 308511: the sources, as the style guide's Data Table (.cds-table, zebra): same
+   type, colours, dividers and side padding. The card is its frame, so it runs edge to
+   edge. Two columns at every width; each row is two lines, and the field keeps one size. */
+.enroll-form:has(.src-table){padding-bottom:var(--core-space-0)}
+.enroll-form:has(.src-table) .enroll-form-head{padding-block:var(--core-space-2) var(--core-space-3)}
+.enroll-form .src-table{width:calc(100% + var(--core-space-4) * 2);margin-inline:calc(var(--core-space-4) * -1);border-collapse:separate;border-spacing:0;font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);color:var(--neutral-text-default)}
+.src-table :is(th,td){padding:var(--core-space-2) var(--core-space-4);border-bottom:1px solid var(--theme-neutral-border-primary-default);text-align:left;vertical-align:middle;font-weight:var(--typography-font-weight-regular)}
+.src-table thead th{padding-block:var(--core-space-3);background:var(--neutral-surface-layer-03);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-subtle);white-space:nowrap}
+/* The Undo line belongs to the source above it: same stripe, no line between */
+.src-table tbody tr:nth-child(even of :not(.src-note-row)),.src-table tbody tr:nth-child(even of :not(.src-note-row)) + .src-note-row{background:var(--neutral-surface-layer-03)}
+.src-table tbody tr:has(+ .src-note-row) > *{border-bottom:none}
+.src-table .src-note-row td{padding-top:var(--core-space-0)}
+.src-note-row .text-link{padding-block:var(--core-space-1);margin-block:calc(var(--core-space-1) * -1)} /* a taller target, same line height */
+.src-table tbody tr:last-child > *{border-bottom:none}
+.src-table tbody tr:last-child > :first-child{border-bottom-left-radius:var(--core-radius-sm)}
+.src-table tbody tr:last-child > :last-child{border-bottom-right-radius:var(--core-radius-sm)}
+.src-table .src-name{display:block;font-weight:var(--typography-font-weight-semibold);overflow-wrap:anywhere}
+.src-table .src-name > *{margin-block:-4px} /* the info button is taller than the line */
+.enroll-form .src-table .src-sub{display:block;margin-top:var(--core-space-1);font-size:var(--typography-helper-size);line-height:var(--typography-helper-line-height);color:var(--neutral-text-subtle)}
+.enroll-form .src-table .src-sub.err{color:var(--semantics-critical-text)}
+.enroll-form .src-table .src-sub.stop{font-weight:var(--typography-font-weight-semibold);color:var(--semantics-warning-text)}
+.src-table .src-in{box-sizing:border-box;width:180px}
+/* The unit switch stands before the field; the heading and limits line up with the field */
+.src-ctl{display:flex;align-items:center;justify-content:flex-end;gap:var(--core-space-2)}
+.src-in .cds-input-group{flex:0 0 148px;width:148px}
+.src-table thead .src-in > span,.src-in .src-sub{display:block;box-sizing:border-box;width:148px;margin-left:auto}
+.src-in .cds-input{font-family:inherit}
+.src-in .cds-input-group-addon{box-sizing:border-box;flex:0 0 36px;justify-content:center;padding-inline:var(--core-space-0)}
+/* The style guide's Pill (segmented) tabs: a sunken track with the picked unit raised */
+.src-ctl .src-unit{display:grid;grid-template-columns:1fr 1fr;flex:0 0 84px;height:40px}
+.src-table tbody tr:nth-child(even of :not(.src-note-row)) .src-unit{background:color-mix(in srgb,var(--neutral-text-default) 8%,var(--neutral-surface-layer-03))} /* the track is the grey of a striped row */
+.src-unit .cds-toggle-group__item{align-self:stretch;justify-content:center;padding:var(--core-space-0);border-radius:var(--core-radius-xs);font-weight:var(--typography-font-weight-medium);color:var(--neutral-text-subtle)}
+.src-unit .cds-toggle-group__item:hover:not(:disabled):not([aria-pressed="true"]){background:color-mix(in srgb,var(--neutral-surface-layer-01) 60%,transparent);color:var(--neutral-text-default)}
+.src-unit .cds-toggle-group__item[aria-pressed="true"],.src-unit .cds-toggle-group__item[aria-pressed="true"]:focus-visible{background:var(--neutral-surface-layer-01);color:var(--neutral-text-default);box-shadow:var(--core-elevation-1);font-weight:var(--typography-font-weight-semibold)}
+.src-unit .cds-toggle-group__item:focus-visible{position:relative;outline-offset:0}
+:root[data-theme="dark"] .src-unit .cds-toggle-group__item[aria-pressed="true"]{background:color-mix(in srgb,var(--neutral-text-default) 24%,var(--neutral-surface-layer-01))} /* the raised unit must be lighter than its track */
+/* Phones: the unit switch goes above the field */
+@media(max-width:640px){
+  .src-ctl{flex-direction:column;align-items:flex-end}
+  .src-in .cds-input-group{flex:none}
+  .src-ctl .src-unit{flex:none;width:148px}
+}
+/* The smallest phones: side padding gives way, the field does not */
+@media(max-width:374px){
+  .src-table :is(th,td){padding-inline:var(--core-space-3) var(--core-space-0)}
+  .src-name .field-tip{margin-inline:-7px} /* the space around the icon, so it stays beside the name */
+  .src-table .src-in,.src-table thead .src-in{width:160px;padding-inline:var(--core-space-0) var(--core-space-3)}
+}
+/* The bar gives way so Reset stays on its line, whatever the text says */
+@media(max-width:540px){
+  .enroll-form:has(.src-table) .form-head-left{flex-basis:100%}
+  .dl{flex:1;min-width:0;justify-content:flex-end}
+  .dl .dl-bar{flex:0 1 140px}
+}
+
+/* Keeps a field reached with Tab from landing behind the bar */
+.src-table :is(input,button){scroll-margin-top:calc(var(--dl-top) + 96px)}
+.enroll-simple .choice{scroll-margin-top:calc(var(--core-layout-header-height) + var(--core-space-4))}
+/* Phones: the header is shorter there and slides away on scroll-down */
+@media(max-width:640px){
+  .enroll-form{--dl-top:47px}
+  body.chrome-hidden .enroll-form{--dl-top:0px}
+  .enroll-simple .enroll-form-head{transition:top .2s ease}
+  /* portfolio.css hides overflow on html and body here, which stops sticky from
+     working; clip still prevents sideways scroll. Only on pages with this form. */
+  body:has(.enroll-form){overflow-x:clip}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){.enroll-simple .enroll-form-head{transition:none}}
+/* Too short to give up the room (phone on its side, high zoom) */
+@media(max-height:480px){.enroll-simple .enroll-form-head{position:static}}
+.ai-full:focus{outline:none}
+.ai-full:focus-visible{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:var(--core-focusRing-offset)}
+.dl-bar{position:relative;flex:0 0 140px}
+.dl-track{position:relative;display:flex;height:var(--core-space-2);border-radius:var(--core-radius-sm);overflow:hidden;background:var(--neutral-surface-layer-03);box-shadow:inset 0 0 0 var(--core-border-width-default) var(--neutral-border-light)}
+.dl-seg{flex:0 0 auto;height:100%}
+.dl-seg{background:var(--brand-background-primary-strong)}
+.dl.is-over .dl-seg{background:var(--semantics-critical-background-strong)}
+:root[data-theme="dark"] .dl.is-over .dl-seg{background:var(--semantics-critical-border)} /* the strong red is too dim on the dark card */
+.dl-mark{position:absolute;top:calc(var(--core-space-1) * -1);bottom:calc(var(--core-space-1) * -1);width:2px;margin-left:-1px;background:var(--neutral-text-default)}
+.dl-left{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--core-space-1);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
+.dl.is-full .dl-left{color:var(--semantics-success-text)}
+.dl.is-over .dl-left{color:var(--semantics-critical-text)}
+.ai-cap-note{display:block;margin-top:var(--core-space-1);font-size:var(--typography-body-xs-size);color:var(--neutral-text-subtle)}
+.ai-over{margin:var(--core-space-3) var(--core-space-0) var(--core-space-0);font-size:var(--typography-body-sm-size);line-height:var(--typography-body-sm-line-height);font-weight:var(--typography-font-weight-semibold);color:var(--semantics-critical-text)}
+
+.sval .pct.pre{border-left:0}
+/* The auto increase header row is hidden here, so each box names itself */
+.ai-label{display:none;margin-bottom:var(--core-space-1);font-size:var(--typography-helper-size);color:var(--neutral-text-subtle)}
+@media(max-width:980px){.ai-label{display:block}}
+

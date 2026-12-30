@@ -2,31 +2,22 @@ import { useState } from 'react'
 import { Icon } from '../../lib/icons'
 import { faExclamationTriangle, faSearch } from '@fortawesome/free-solid-svg-icons'
 import Slideover from '../common/Slideover.jsx'
-import { NAV_DISCLAIMER, computeBuySell, formatMoney } from '../../data/transactions.js'
+import { navDisclaimer, computeBuySell, formatMoney, targetAmount } from '../../data/transactions.js'
 
 // Read-only ledger of the buys and sells a rebalance would generate for one
 // source, derived from the current-vs-target rows.
 export default function BuySellDetailsSlideover({ sourceName, rows, sourceTotal, onClose }) {
   const [query, setQuery] = useState('')
 
-  const priced = rows.map((r) => ({ ...r, afterAmount: ((+r.afterPct || 0) / 100) * sourceTotal }))
+  const priced = rows.map((r) => ({ ...r, afterAmount: targetAmount(r, sourceTotal) }))
   const { trades, buyCount, sellCount, totalAmount } = computeBuySell(priced)
   const visible = trades.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
-    <Slideover
-      title="Buy/Sell details"
-      width="wide"
-      onClose={onClose}
-      actions={
-        <button type="button" className="btn btn-ghost" onClick={onClose}>
-          Close
-        </button>
-      }
-    >
+    <Slideover title="Buy/Sell details" width="wide" onClose={onClose}>
       <div className="buysell-banner">
         <Icon icon={faExclamationTriangle} size={20} />
-        <span>{NAV_DISCLAIMER}</span>
+        <span>{navDisclaimer()}</span>
       </div>
 
       <div className="buysell-summary">
@@ -57,13 +48,14 @@ export default function BuySellDetailsSlideover({ sourceName, rows, sourceTotal,
         <input
           type="search"
           placeholder="Search Investment name"
+          aria-label="Search Investment name"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
 
-      <div className="table-scroll">
-        <table className="alloc-table buysell-table">
+      <div className="table-wrap">
+        <table className="rb-table buysell-table">
           <thead>
             <tr>
               <th scope="col">Investment name</th>
@@ -74,8 +66,8 @@ export default function BuySellDetailsSlideover({ sourceName, rows, sourceTotal,
             </tr>
           </thead>
           <tbody>
-            {visible.map((t) => (
-              <tr key={t.id}>
+            {visible.map((t, i) => (
+              <tr key={t.id} className={i % 2 ? 'rb-alt' : ''}>
                 <td>{t.name}</td>
                 <td className={t.action === 'Buy' ? 'buy' : 'sell'}>{t.action}</td>
                 <td className="num">{formatMoney(t.amount)}</td>

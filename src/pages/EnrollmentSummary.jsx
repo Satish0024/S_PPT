@@ -9,21 +9,19 @@ import {
   readSession
 } from '../data/participants'
 import { useParticipant } from '../context/ParticipantContext.jsx'
+import { SOURCE_NAMES, sourceConfig } from '../data/sourceConfig.js'
 import { loadProfile } from '../lib/profileDetails'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { electionText } from '../lib/deferral.js'
 
 const CYCLES = {
   calendar: { title: 'Calendar year', next: 'January 1, 2027' },
   participant: { title: 'Plan participant date', next: 'August 15, 2027' },
   planyear: { title: 'Plan year', next: 'April 1, 2027' }
 }
-const SALARY = 85000
-const PERIODS = 26
-const SOURCE_LABEL = { pre: 'Pre-Tax', roth: 'Roth' }
 
 const pct = (n) => Math.round((+n || 0) * 10) / 10 + '%'
-const payFromPct = (rate) => Math.round((SALARY * (+rate || 0)) / 100 / PERIODS)
 const money = (n) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n)
 const fundRows = (alloc) => Object.entries(alloc || {}).filter(([, v]) => +v > 0)
@@ -42,13 +40,15 @@ export default function EnrollmentSummary() {
     return !!((benes?.primary?.length || 0) + (benes?.contingent?.length || 0))
   }, [participant])
   const deferral = useMemo(() => readSession(DEFERRAL_KEY), [])
-  // #93: show each deferral only in the unit the participant chose (% or $
-  // per paycheck), not both side by side.
-  const showAmount = (rate) => (deferral?.unit === '$' ? money(payFromPct(rate)) : pct(rate))
+  // #93: show each deferral in its own unit. A % also names the pay it is taken
+  // from, since every source has its own.
+  const showAmount = (src) => electionText(deferral?.[src], deferral?.units?.[src], sourceConfig()[src])
+  const step = (amount, unit) => (unit === '$' ? money(amount) : pct(amount))
   const autoInc = useMemo(() => readSession(AUTO_INCREASE_KEY), [])
   const investment = useMemo(() => readSession(INVESTMENT_KEY), [])
 
   const [done, setDone] = useState(false)
+  const [noAmount, setNoAmount] = useState(false)
 
   const optedOut = !!(deferral?.optedOut || deferral?.mode === 'optout')
   const skippedAi = optedOut || autoInc?.skipped || autoInc?.mode !== 'do'
@@ -59,6 +59,11 @@ export default function EnrollmentSummary() {
   const sdb = investment?.sdb?.enabled ? investment.sdb : null
 
   const confirm = () => {
+    // The step links can lead here with 0 in every source, which is not a deferral.
+    if (!optedOut && !(deferral?.pre > 0) && !(deferral?.roth > 0)) {
+      setNoAmount(true)
+      return
+    }
     // Any plan that still offers "Provide elections in advance" should switch
     // to "View Saved Details" after confirm — including eligible participants
     // who only have that link on a not-yet-eligible plan (e.g. Deferred Comp).
@@ -98,12 +103,12 @@ export default function EnrollmentSummary() {
             <>
               <ul className="review-rows">
                 <li>
-                  <span>Pre-Tax</span>
-                  <b>{showAmount(deferral?.pre)}</b>
+                  <span>{SOURCE_NAMES.pre}</span>
+                  <b>{showAmount('pre')}</b>
                 </li>
                 <li>
-                  <span>Roth</span>
-                  <b>{showAmount(deferral?.roth)}</b>
+                  <span>{SOURCE_NAMES.roth}</span>
+                  <b>{showAmount('roth')}</b>
                 </li>
               </ul>
               <div className="review-sources review-divider">
@@ -118,24 +123,24 @@ export default function EnrollmentSummary() {
                         <b>{cycle.next}</b>
                       </li>
                       <li>
-                        <span>Pre-Tax</span>
+                        <span>{SOURCE_NAMES.pre}</span>
                         {autoInc?.sources?.pre === false ? (
                           <b>Not included</b>
                         ) : (
                           <b>
-                            +{pct(autoInc?.incPre ?? autoInc?.inc)}
-                            <small>until {pct(autoInc?.capPre ?? autoInc?.cap)}</small>
+                            +{step(autoInc?.amounts?.pre.inc ?? autoInc?.incPre ?? autoInc?.inc, autoInc?.units?.pre)}
+                            <small>until {step(autoInc?.amounts?.pre.cap ?? autoInc?.capPre ?? autoInc?.cap, autoInc?.units?.pre)}</small>
                           </b>
                         )}
                       </li>
                       <li>
-                        <span>Roth</span>
+                        <span>{SOURCE_NAMES.roth}</span>
                         {autoInc?.sources?.roth === false ? (
                           <b>Not included</b>
                         ) : (
                           <b>
-                            +{pct(autoInc?.incRoth ?? autoInc?.inc)}
-                            <small>until {pct(autoInc?.capRoth ?? autoInc?.cap)}</small>
+                            +{step(autoInc?.amounts?.roth.inc ?? autoInc?.incRoth ?? autoInc?.inc, autoInc?.units?.roth)}
+                            <small>until {step(autoInc?.amounts?.roth.cap ?? autoInc?.capRoth ?? autoInc?.cap, autoInc?.units?.roth)}</small>
                           </b>
                         )}
                       </li>
@@ -180,7 +185,7 @@ export default function EnrollmentSummary() {
             <div className="review-sources">
               {['pre', 'roth'].map((src) => (
                 <div key={src}>
-                  <h5>{SOURCE_LABEL[src]}</h5>
+                  <h5>{SOURCE_NAMES[src]}</h5>
                   <FundList alloc={investment?.bySource?.[src]} />
                 </div>
               ))}
@@ -189,6 +194,14 @@ export default function EnrollmentSummary() {
         </article>
 
         <p className="summary-note">You can update the enrollment selections any time.</p>
+        {noAmount && (
+          <p className="enroll-error" role="alert">
+            Enter an amount for at least one source.{' '}
+            <button type="button" className="text-link" onClick={() => navigate('/enrollment')}>
+              Go to deferral rate
+            </button>
+          </p>
+        )}
         <div className="enroll-nav">
           <button className="btn btn-primary" type="button" onClick={confirm}>
             {notEligible ? 'Confirm elections' : 'Confirm enrollment'}

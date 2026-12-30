@@ -445,6 +445,17 @@ function Component({ id, title, desc, tags = [], demo, dos = [], donts = [], cod
   )
 }
 
+function SwitchDemo() {
+  const [on, setOn] = useState(true)
+  return (
+    <label className={`inv-toggle${on ? ' on' : ''}`}>
+      <input type="checkbox" role="switch" checked={on} onChange={() => setOn((v) => !v)} />
+      <span className="switch" aria-hidden="true" />
+      Paperless delivery
+    </label>
+  )
+}
+
 export default function DesignSystem() {
   const ids = NAV.flatMap((g) => g.items.map((i) => i.id))
   const active = useScrollSpy(ids)
@@ -1060,17 +1071,17 @@ import { faHome, faCog, faUser } from '@fortawesome/free-solid-svg-icons'
               <label style={{ display: 'flex', gap: 'var(--core-space-2)', alignItems: 'center', fontSize: 'var(--typography-body-md-size)' }}><input type="checkbox" defaultChecked /> Email statements</label>
               <label style={{ display: 'flex', gap: 'var(--core-space-2)', alignItems: 'center', fontSize: 'var(--typography-body-md-size)' }}><input type="radio" name="ds-r" defaultChecked /> Direct deposit</label>
               <label style={{ display: 'flex', gap: 'var(--core-space-2)', alignItems: 'center', fontSize: 'var(--typography-body-md-size)' }}><input type="radio" name="ds-r" /> Mailed check</label>
-              <label className="a11y-switch" style={{ display: 'inline-flex' }}>
-                <input type="checkbox" defaultChecked /><span className="a11y-switch-track"><span className="a11y-switch-thumb" /></span>
-              </label>
+              <SwitchDemo />
             </div>}
             dos={[]}
             donts={[]}
-            code={`<label className="a11y-switch">
-  <input type="checkbox" checked={on} onChange={toggle} />
-  <span className="a11y-switch-track"><span className="a11y-switch-thumb" /></span>
+            code={`// 40 x 24 track, 20px knob, 44 x 44 touch target
+<label className={\`inv-toggle\${on ? ' on' : ''}\`}>
+  <input type="checkbox" role="switch" checked={on} onChange={toggle} />
+  <span className="switch" aria-hidden="true" />
+  Label
 </label>`}
-            colors={[['Checked / on', '--brand-text-primary-default'], ['Track (off)', '--theme-colors-neutral-200'], ['Border', '--neutral-border-strong']]}
+            colors={[['Checked / on', '--brand-text-primary-default'], ['Track (off)', '--theme-colors-neutral-500'], ['Border', '--neutral-border-strong']]}
           />
 
           {/* ---------------- BADGES / ALERTS ---------------- */}

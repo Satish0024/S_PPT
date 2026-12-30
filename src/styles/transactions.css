@@ -254,37 +254,139 @@
 
 .table-scroll{overflow-x:auto}
 
-/* ---------- Transfer / Rebalance allocation ---------- */
-.alloc-sources{margin-bottom:var(--core-space-5)}
-.alloc-sources > b{display:block;font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
-.alloc-sources .hint{margin:var(--core-space-1) var(--core-space-0) var(--core-space-3)}
-.alloc-source-grid{display:flex;flex-wrap:wrap;gap:var(--core-space-3)}
-.alloc-source{
-  display:flex;align-items:center;gap:var(--core-space-3);border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);
-  padding:var(--core-space-3) var(--core-space-4);cursor:pointer;transition:var(--core-motion-duration-base);min-width:170px;background:var(--neutral-surface-layer-01)}
-.alloc-source:hover{border-color:var(--theme-colors-neutral-300);box-shadow:var(--core-elevation-2)}
-.alloc-source.on{border-color:var(--brand-border-primary-default);background:var(--theme-brand-background-primary-subtle)}
-.alloc-source b{display:block;font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
-.alloc-source small{display:block;font-size:var(--typography-body-sm-size);color:var(--neutral-text-subtle);margin-top:var(--core-space-1);font-variant-numeric:tabular-nums}
+/* ---------- Rebalance: full-width pages with actions in the header ---------- */
+.rb-page{
+  flex:1 1 auto;min-width:0;align-self:stretch;padding-bottom:var(--core-space-16);scroll-margin-top:var(--core-layout-header-height);
+  background:var(--neutral-surface-layer-01);color:var(--neutral-text-default)}
+.rb-page--summary{background:transparent}
+.rb-page :is(h1,h2){margin:0;font-size:var(--typography-heading-h4-size);line-height:var(--typography-heading-h4-line-height);font-weight:var(--typography-font-weight-semibold)}
+.rb-page h2[tabindex="-1"]:focus{outline:none}
+.rb-page p{margin:0}
+.rb-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--core-space-3);
+  padding:var(--core-space-6);background:var(--neutral-surface-layer-01);border-bottom:1px solid var(--neutral-border-light)}
+.rb-actions{display:flex;flex-wrap:wrap;gap:var(--core-space-2)}
+.rb-actions .btn{width:auto}
 
-.alloc-inv-head{
-  display:flex;align-items:flex-start;justify-content:space-between;gap:var(--core-space-4);flex-wrap:wrap;margin-bottom:var(--core-space-3)}
-.alloc-inv-head > div > b,.alloc-inv-head > b{display:block;font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
-.alloc-inv-head .hint{margin:var(--core-space-1) var(--core-space-0) var(--core-space-0)}
+.rb-plan{padding:var(--core-space-5) var(--core-space-6);background:var(--neutral-surface-layer-01);border-bottom:1px solid var(--neutral-border-light)}
+.rb-plan-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--core-space-3) var(--core-space-6)}
+.rb-plan-id{flex:1 1 220px;min-width:0;font-size:var(--typography-body-lg-size);line-height:var(--typography-body-lg-line-height);font-weight:var(--typography-font-weight-medium);color:var(--neutral-text-subtle)}
+.rb-plan-id .rb-plan-name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--typography-heading-h4-size);line-height:var(--typography-heading-h4-line-height);
+  font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-default)}
+.rb-plan-stats{display:flex;margin:0;text-align:right}
+.rb-plan-stats > div{display:flex;flex-direction:column-reverse}
+.rb-plan-stats > div + div{margin-left:var(--core-space-2);padding-left:var(--core-space-2);border-left:1px solid var(--neutral-border-light)}
+.rb-plan-stats dt{font-size:var(--typography-body-lg-size);line-height:var(--typography-body-lg-line-height);font-weight:var(--typography-font-weight-medium);color:var(--neutral-text-subtle)}
+.rb-plan-stats dd{margin:0;font-size:var(--typography-heading-h4-size);line-height:var(--typography-heading-h4-line-height);font-weight:var(--typography-font-weight-bold);font-variant-numeric:tabular-nums}
+
+.rb-body{padding:var(--core-space-6)}
+.rb-body .multi-select{width:320px;max-width:100%}
+.rb-body .multi-select-menu{width:100%;box-sizing:border-box}
+.rb-page .rb-sub{margin:var(--core-space-1) 0 var(--core-space-2);font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);color:var(--neutral-text-subtle)}
+.rb-page .rb-note{margin:var(--core-space-2) 0 var(--core-space-3)}
+.rb-page .rb-inv-title{margin-top:var(--core-space-4)}
+
+.rb-summary{padding:var(--core-space-8) var(--core-space-6) var(--core-space-6)}
+.rb-summary > h2{margin-bottom:var(--core-space-4)}
+/* CORE Card around the plan details and the sources. */
+.rb-summary-card{overflow:hidden;border:1px solid var(--neutral-border-light);border-radius:var(--core-card-radius,var(--core-radius-sm));background:var(--neutral-surface-layer-01);box-shadow:var(--core-elevation-1)}
+.rb-summary .rb-plan{padding:var(--core-space-4)}
+.rb-panel{padding:var(--core-space-4)}
+
+/* CORE Select, multi: subtle placeholder, 16/24 options. */
+.rb-body .multi-select{margin-top:var(--core-space-4)}
+.rb-body .multi-select-btn[data-empty]{color:var(--neutral-text-subtle)}
+.rb-body .multi-select-row{gap:var(--core-space-2);padding:var(--core-space-2) var(--core-space-3);font-size:var(--typography-body-lg-size);line-height:var(--typography-body-lg-line-height)}
+.rb-body .multi-select-row small{font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);font-weight:var(--typography-font-weight-regular);color:var(--neutral-text-subtle)}
+
+/* CORE Empty */
+.rb-empty{
+  display:flex;flex-direction:column;align-items:center;gap:var(--core-space-2);padding:var(--core-space-8) var(--core-space-4);text-align:center;
+  border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);
+  font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-relaxed-line-height);color:var(--neutral-text-subtle)}
+.rb-empty-icon{
+  display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:var(--core-space-1);border-radius:50%;
+  background:var(--neutral-surface-layer-03);color:var(--neutral-text-subtle-light)}
+.rb-empty .rb-empty-title{font-size:var(--typography-font-size-lg);line-height:var(--typography-heading-h4-line-height);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-default)}
+
+/* CORE Accordion, separated. The toggle covers the whole header (its ::after),
+   and the buy/sell link sits above it, left of the chevron. */
+.rb-cards{display:flex;flex-direction:column;gap:var(--core-space-3)}
+.rb-card{border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);background:var(--neutral-surface-layer-01);box-shadow:var(--core-elevation-1)}
+.rb-card-head{position:relative;display:flex;align-items:center;gap:var(--core-space-4);padding:var(--core-space-4) var(--core-space-12) var(--core-space-4) var(--core-space-4)}
+.rb-card-head{border-radius:var(--core-radius-sm);transition:background-color var(--core-motion-duration-base)}
+.rb-card-head:has(.rb-card-toggle:hover){background:var(--neutral-surface-layer-03)}
+.rb-card-head h3{flex:1 1 auto;min-width:0;margin:0;font:inherit}
+.rb-card-toggle{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.rb-card-toggle::after{content:"";position:absolute;inset:0;border-radius:var(--core-radius-sm)}
+.rb-card-toggle:focus-visible{outline:none}
+.rb-card-toggle:focus-visible::after{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:-2px}
+.rb-card-chevron{position:absolute;top:50%;right:var(--core-space-4);margin-top:-7px;color:var(--neutral-text-subtle-light);transition:transform var(--core-motion-duration-base)}
+.rb-card-text{display:flex;flex-direction:column;align-items:flex-start;gap:var(--core-space-1);min-width:0}
+.rb-card-name{font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);font-weight:var(--typography-font-weight-semibold)}
+.rb-card-count{font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);color:var(--neutral-text-subtle)}
+.rb-card-toggle[aria-expanded="true"] .rb-card-name{color:var(--brand-text-primary-default)}
+.rb-card-toggle[aria-expanded="true"] .rb-card-chevron{transform:rotate(180deg);color:var(--brand-text-primary-hover)}
+.rb-card-link{position:relative;z-index:1;flex:0 0 auto;min-height:var(--core-space-6)}
+.rb-card-panel{padding:var(--core-space-2) var(--core-space-4) var(--core-space-4)}
+
+/* CORE Data Table (.cds-table) inside .table-wrap: one stripe per full row. */
+.table-wrap .rb-table th,.table-wrap .rb-table td{font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height)}
+.rb-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.table-wrap .rb-table thead th.num{text-align:right}
+.rb-table tbody tr{background:var(--neutral-surface-layer-01)}
+.rb-table tbody tr.rb-alt{background:var(--neutral-surface-layer-03)}
+.rb-alloc{min-width:960px;table-layout:fixed}
+.rb-alloc .rb-col-name{width:31%}
+.rb-alloc .rb-col-units{width:9.5%}
+.rb-alloc .rb-col-pct{width:14%}
+.rb-alloc .rb-col-amount{width:11%}
+.table-wrap .rb-alloc :is(th,td).num{padding-left:var(--core-space-2)}
+.table-wrap .rb-alloc thead th.rb-name{vertical-align:bottom}
+.table-wrap .rb-alloc thead th.rb-group{text-align:center;color:var(--neutral-text-default)}
+.rb-alloc .rb-split{border-left:1px solid var(--theme-neutral-border-primary-default)}
+.rb-nav{display:block;margin-top:var(--core-space-1);font-size:var(--typography-body-xs-size);line-height:var(--typography-body-xs-line-height);color:var(--neutral-text-subtle)}
+.rb-alloc .rb-pct{width:108px;max-width:100%;margin-left:auto}
+.rb-pct .cds-input{appearance:textfield;-moz-appearance:textfield}
+.rb-pct .cds-input::-webkit-outer-spin-button,.rb-pct .cds-input::-webkit-inner-spin-button{appearance:none;margin:0}
+.table-wrap .rb-alloc tr.rb-has-note td{border-bottom:0}
+.table-wrap .rb-alloc tr.rb-note-row td{padding-top:0}
+.table-wrap .rb-alloc tfoot :is(th,td){
+  padding:var(--core-space-3) var(--core-space-4);background:var(--neutral-surface-layer-03);text-align:left;
+  font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-default)}
+.table-wrap .rb-alloc tbody tr:last-child td{border-bottom:1px solid var(--theme-neutral-border-primary-default)}
+.table-wrap .rb-alloc tfoot td.num{text-align:right}
+.table-wrap .rb-alloc tfoot td.rb-off{color:var(--semantics-critical-text)}
+.rb-page .rb-table-msg{margin-top:var(--core-space-3)}
+/* Narrower pages: the numbers keep the width they need, the fund name gives way. */
+@media(max-width:1279px){
+  .rb-alloc{min-width:840px}
+  .rb-alloc .rb-col-name{width:auto}
+  .rb-alloc .rb-col-units{width:84px}
+  .rb-alloc .rb-col-pct{width:132px}
+  .rb-alloc .rb-col-amount{width:102px}
+}
+
+@media(max-width:640px){
+  .rb-head,.rb-plan,.rb-body{padding-left:var(--core-space-4);padding-right:var(--core-space-4)}
+  .rb-summary{padding:var(--core-space-5) var(--core-space-4)}
+  .rb-card-head{flex-direction:column;align-items:stretch;gap:var(--core-space-2)}
+  .rb-card-link{align-self:flex-start}
+  /* The fund name stays put while the numbers scroll under it. */
+  .rb-alloc{min-width:0;width:772px}
+  .rb-alloc .rb-col-name{width:136px}
+  .rb-note-row .cds-inline-message{position:sticky;left:var(--core-space-3);max-width:calc(100vw - 96px)}
+  .rb-alloc .rb-name{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--theme-neutral-border-primary-default)}
+  .rb-alloc td.rb-name{background:inherit}
+  .table-wrap .rb-alloc :is(th,td):is(.num,.rb-name,td,th){padding-left:var(--core-space-3);padding-right:var(--core-space-3)}
+}
+
+/* ---------- Transfer / Rebalance allocation ---------- */
 .alloc-apply-all{
   display:flex;align-items:center;gap:var(--core-space-2);font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-subtle);cursor:pointer}
 .alloc-apply-all input:disabled{cursor:not-allowed}
 .alloc-apply-all input:disabled + span{opacity:1;color:var(--semantics-disabled-text)}
-
-.alloc-panel{border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);padding:var(--core-space-4);margin-bottom:var(--core-space-4);background:var(--neutral-surface-layer-01)}
-.alloc-panel-head{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--core-space-4);flex-wrap:wrap;
-  padding-bottom:var(--core-space-3);border-bottom:1px solid var(--neutral-border-light);margin-bottom:var(--core-space-3)}
-.alloc-panel-head b{display:block;font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
-.alloc-panel-head span{display:block;font-size:var(--typography-body-xs-size);color:var(--neutral-text-subtle-light);margin-top:var(--core-space-1)}
-.alloc-add-btn{width:auto;flex:0 0 auto}
-.alloc-nav-note{
-  display:flex;align-items:center;gap:var(--core-space-2);margin:var(--core-space-0) var(--core-space-0) var(--core-space-3);font-size:var(--typography-body-xs-size);font-weight:var(--typography-font-weight-semibold);color:var(--semantics-warning-text)}
 
 .alloc-table{width:100%;border-collapse:collapse;font-size:var(--typography-body-sm-size);min-width:640px}
 .alloc-table th{
@@ -299,14 +401,9 @@
 .alloc-name-col{min-width:200px;max-width:320px}
 .alloc-name{display:block;font-size:var(--typography-body-sm-size);color:var(--neutral-text-default);line-height:var(--typography-body-sm-line-height);overflow-wrap:anywhere;word-break:break-word}
 
-.alloc-nav{
-  display:inline-block;margin-top:var(--core-space-1);background:var(--theme-neutral-border-primary-default);border-radius:var(--core-radius-xs);padding:var(--core-space-1) var(--core-space-2);
-  font-size:var(--typography-caption-size);color:var(--neutral-text-subtle)}
-.alloc-nav b{font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
 .alloc-table tr.alloc-total td{border-bottom:none;font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default);background:var(--neutral-surface-layer-03)}
 .alloc-table tr.alloc-total .alloc-name-col{font-size:var(--typography-body-sm-size)}
 .alloc-table tbody tr:nth-child(even):not(.alloc-total) td:not(.alloc-after){background:var(--neutral-surface-layer-03)}
-.alloc-off{color:var(--semantics-critical-text)}
 .alloc-pct-input{
   display:inline-flex;align-items:center;border:1px solid var(--core-color-border-control);border-radius:var(--core-radius-sm);overflow:hidden;background:var(--neutral-surface-layer-01);
   transition:border-color var(--core-motion-duration-base),box-shadow var(--core-motion-duration-base)}
@@ -322,10 +419,6 @@
 .alloc-pct-input:hover:not(:focus-within) i{border-left-color:var(--neutral-border-strong)}
 .alloc-pct-input:focus-within i{border-left-color:var(--cds-focus-color)}
 .alloc-warn{margin:var(--core-space-3) var(--core-space-0) var(--core-space-0);font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-semibold);color:var(--semantics-critical-text)}
-.alloc-restricted-row td{
-  padding:var(--core-space-2) var(--core-space-3);background:var(--semantics-critical-background-light);color:var(--semantics-critical-text);font-size:var(--typography-body-xs-size);font-weight:var(--typography-font-weight-semibold);
-  border-bottom:1px solid var(--theme-neutral-border-primary-default);display:flex;align-items:center;gap:var(--core-space-2)}
-.alloc-restricted-row svg{flex:0 0 auto}
 
 /* ---------- Add investments panel ---------- */
 .add-inv-search{
@@ -357,14 +450,17 @@
 .buysell-summary div{display:flex;flex-direction:column;gap:var(--core-space-1)}
 .buysell-summary span{font-size:var(--typography-body-xs-size);font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-subtle)}
 .buysell-summary b{font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default);font-variant-numeric:tabular-nums}
-.buysell-summary .buy,.buysell-table .buy{color:var(--brand-text-primary-default);font-weight:var(--typography-font-weight-bold)}
-.buysell-summary .sell,.buysell-table .sell{color:var(--semantics-critical-text);font-weight:var(--typography-font-weight-bold)}
-.buysell-table tbody tr:nth-child(even){background:var(--neutral-surface-layer-03)}
-.buysell-empty{padding:var(--core-space-5) var(--core-space-3);text-align:center;color:var(--neutral-text-subtle-light)}
-
-@media(max-width:860px){
-  .alloc-inv-head{flex-direction:column;gap:var(--core-space-3)}
-}
+/* CORE .cds-table-positive / .cds-table-negative */
+.buysell-summary .buy,.table-wrap .buysell-table td.buy{color:var(--semantics-success-text);font-weight:var(--typography-font-weight-semibold)}
+.buysell-summary .sell,.table-wrap .buysell-table td.sell{color:var(--semantics-critical-text);font-weight:var(--typography-font-weight-semibold)}
+.buysell-summary + .add-inv-search{min-height:var(--core-size-control-md);padding-block:0}
+.buysell-table{min-width:640px;table-layout:fixed}
+.buysell-table th:nth-child(1){width:34%}
+.buysell-table th:nth-child(2){width:18%}
+.buysell-table th:nth-child(3){width:18%}
+.table-wrap .buysell-table td:first-child{white-space:normal}
+.table-wrap .buysell-table :is(th,td) + :is(th,td){padding-left:var(--core-space-2)}
+.table-wrap .buysell-table td.buysell-empty{text-align:center;color:var(--neutral-text-subtle)}
 
 /* Fieldset-based groups need their browser defaults stripped so they sit in
    the same flex flow as the plain .txn-field divs they replaced. */
@@ -886,6 +982,11 @@
 /* Style guide: 8px (--core-space-2) between a field label and its control. */
 .tf-controls .tf-control:last-child{gap:var(--core-space-2)}
 .tf-controls .tf-control:last-child .inv-toggle{height:auto;min-height:0;padding:0;margin:0}
+/* Touch targets: the label also flips the switch, and each Transfer by option
+   is tappable over the full 44px height of its track. */
+.tf-controls label.tf-label{cursor:pointer}
+.tf-controls .period button{position:relative}
+.tf-controls .period button::after{content:"";position:absolute;inset:calc(-1 * var(--core-space-1)) calc(var(--core-space-1) / -2)}
 /* Transfer module: no zebra rows anywhere. */
 .table-grouped.tf-table tbody tr:not(.tf-on) td{background:var(--neutral-surface-layer-01)}
 .table-grouped.tf-table tbody tr.tf-on td{background:var(--neutral-surface-layer-01)}

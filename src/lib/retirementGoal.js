@@ -76,8 +76,10 @@ export function elections() {
   const deferral = readSession(DEFERRAL_KEY)
   const autoInc = readSession(AUTO_INCREASE_KEY)
   const optedOut = !!(deferral?.optedOut || deferral?.mode === 'optout')
-  const pre = optedOut ? 0 : +deferral?.pre || 6
-  const roth = optedOut ? 0 : +deferral?.roth || 2
+  // As % of the whole paycheck: each source's own % is of its own part of it.
+  const rate = (src, usual) => (optedOut ? 0 : +((deferral?.shares ?? deferral)?.[src] ?? usual) || 0)
+  const pre = rate('pre', 6)
+  const roth = rate('roth', 2)
   const autoOn = !optedOut && autoInc?.mode === 'do' && !autoInc?.skipped
   const autoPct = Number.isFinite(+autoInc?.incPre)
     ? +autoInc.incPre

@@ -26,20 +26,7 @@ export const PROFILE_SECTIONS = [
   { id: 'personal', label: 'Personal Details' },
   { id: 'bank', label: 'Bank Details' },
   { id: 'employment', label: 'Employment Information' },
-  { id: 'classification', label: 'Employee Classification' },
   { id: 'beneficiary', label: 'Beneficiary Details' }
-]
-
-export const CLASS_TABS = [
-  'Location',
-  'Division',
-  'Department',
-  'check',
-  'Church Role',
-  'pg',
-  'Convergent Test',
-  'Paycode',
-  'Division1PaycodeI'
 ]
 
 export const RELATIONSHIPS = ['Spouse', 'Non-Spouse', 'Child', 'Parent', 'Sibling', 'Trust', 'Estate', 'Other']

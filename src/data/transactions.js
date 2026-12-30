@@ -509,7 +509,7 @@ export function investmentsForSource(plan, source) {
   const planTotal = investments.reduce((sum, i) => sum + (i.amount || 0), 0)
   if (!planTotal) return []
   const share = (source.amount || 0) / planTotal
-  return investments.map((i) => {
+  const rows = investments.map((i) => {
     const amount = round2((i.amount || 0) * share)
     return {
       id: i.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -520,7 +520,20 @@ export function investmentsForSource(plan, source) {
       pct: round2(((i.amount || 0) / planTotal) * 100)
     }
   })
+  // Rounding can leave the holdings a hundredth off 100%, so the largest takes it.
+  const largest = rows.reduce((a, b) => (b.pct > a.pct ? b : a))
+  largest.pct = round2(largest.pct + 100 - rows.reduce((sum, r) => sum + r.pct, 0))
+  return rows
 }
+
+// What a fund is worth after the rebalance: what it holds now, plus or minus the
+// change in its percentage, so an untouched fund never shows a trade.
+export function targetAmount(row, sourceTotal) {
+  const to = +row.afterPct || 0
+  return to ? round2((row.amount || 0) + ((to - (row.pct || 0)) / 100) * sourceTotal) : 0
+}
+
+export const targetTotal = (rows) => round2(rows.reduce((sum, r) => sum + (+r.afterPct || 0), 0))
 
 // Lineup a participant can add to a transfer that they don't already hold.
 // `restricted` funds are listed but not selectable.
@@ -587,8 +600,10 @@ export function computeBuySell(rows) {
   }
 }
 
-// NAV-as-of disclaimer shown above rebalance allocation tables.
-export const NAV_DISCLAIMER =
-  'All amounts are calculated based on NAV as of MM/DD/YYYY and may fluctuate due to market conditions.'
+// NAV-as-of disclaimer shown in the rebalance Buy/sell details panel.
+export const navDisclaimer = () => {
+  const asOf = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })
+  return `All amounts are calculated based on NAV as of ${asOf} and may fluctuate due to market conditions.`
+}
 
 export { formatMoney, parseMoney, planBalance, planVested }

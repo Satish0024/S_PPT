@@ -129,7 +129,7 @@ function cleanNumber(raw, prev, by) {
 }
 
 // Design-system confirm text for leaving with unsaved work.
-const LOST_CHANGES = { title: 'Are you sure?', body: 'Your changes may be lost. Do you want to continue?', confirmLabel: 'Okay', cancelLabel: 'Cancel' }
+export const LOST_CHANGES = { title: 'Are you sure?', body: 'Your changes may be lost. Do you want to continue?', confirmLabel: 'Okay', cancelLabel: 'Cancel' }
 
 export function blankTransfer() {
   return { by: 'pct', sourceWise: false, sells: {} }
@@ -363,11 +363,12 @@ export default function TransferFlow({ step, plan, form, set, onNext }) {
           </div>
         </div>
         <div className="tf-control">
-          <span className="tf-label" id="tf-sw">
+          <label className="tf-label" id="tf-sw" htmlFor="tf-sw-input">
             Source wise transfer
-          </span>
+          </label>
           <label className={`inv-toggle${t.sourceWise ? ' on' : ''}`}>
             <input
+              id="tf-sw-input"
               type="checkbox"
               role="switch"
               aria-labelledby="tf-sw"

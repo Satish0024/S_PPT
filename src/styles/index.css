@@ -1553,6 +1553,18 @@ this grey triplet is only for
     font-size:var(--typography-helper-size);font-weight:var(--typography-font-weight-regular);line-height:var(--typography-body-xs-line-height);color:var(--semantics-critical-text)}
   .form-helper{font-size:var(--typography-helper-size);font-weight:var(--typography-helper-weight);line-height:var(--typography-helper-line-height);color:var(--neutral-text-subtle-light)}
 
+  /* ---------- Inline message (CORE .cds-inline-message) ---------- */
+  .cds-inline-message{
+    display:inline-flex;align-items:flex-start;gap:var(--core-space-1);max-width:100%;min-width:0;
+    font-weight:var(--typography-font-weight-medium);font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height)}
+  .cds-inline-message__icon{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:var(--core-size-icon-sm);height:var(--typography-body-md-line-height);font-size:var(--typography-body-md-size)}
+  .cds-inline-message__text{min-width:0;overflow-wrap:break-word}
+  .cds-inline-message--info{color:var(--neutral-text-subtle)}
+  .cds-inline-message--warning{color:var(--semantics-warning-text)}
+  .cds-inline-message--error{color:var(--semantics-critical-text)}
+
   /* ---------- Badges (CORE .cds-badge soft, sm) & alerts (CORE .cds-alert) ---------- */
   .badge,.plan-badge,.pr-pill,.learn2-tag{
     display:inline-flex;align-items:center;gap:var(--core-space-1);padding:var(--core-space-1) var(--core-space-2);border-radius:var(--core-radius-full);
@@ -1585,17 +1597,17 @@ this grey triplet is only for
   /* ---------- Pill (segmented) tabs (CORE .cds-tabs--pill / .cds-tab--pill) ----------
      Sunken track, 4px padding; the selected segment is a raised white surface
      with elevation-1 and primary text; hover on the rest is a 60% surface. */
-  .tx-filters,.period,.txn-upload .tabs2,.pr-class-tabs{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--core-space-1);padding:var(--core-space-1);background:var(--neutral-surface-layer-03);border-radius:var(--core-radius-sm);max-width:100%;box-sizing:border-box;border:0}
-  .tx-filters button,.period button,.txn-upload .tabs2 button,.pr-class-tabs button{
+  .tx-filters,.period,.txn-upload .tabs2{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--core-space-1);padding:var(--core-space-1);background:var(--neutral-surface-layer-03);border-radius:var(--core-radius-sm);max-width:100%;box-sizing:border-box;border:0}
+  .tx-filters button,.period button,.txn-upload .tabs2 button{
     display:inline-flex;align-items:center;gap:var(--core-space-1);border:none;background:transparent;border-radius:var(--core-radius-xs);cursor:pointer;box-shadow:none;margin:0;
     padding:var(--core-space-2) var(--core-space-4);font-family:inherit;font-size:var(--typography-body-md-size);line-height:var(--typography-body-md-line-height);font-weight:var(--typography-font-weight-medium);
     color:var(--neutral-text-subtle);white-space:nowrap;transition:color var(--core-motion-duration-fast) ease,background-color var(--core-motion-duration-fast) ease,box-shadow var(--core-motion-duration-fast) ease}
-  .tx-filters button:hover:not(.on):not(:disabled),.period button:hover:not(.on):not(:disabled),.txn-upload .tabs2 button:hover:not(.on):not(:disabled),.pr-class-tabs button:hover:not(.on):not(:disabled){
+  .tx-filters button:hover:not(.on):not(:disabled),.period button:hover:not(.on):not(:disabled),.txn-upload .tabs2 button:hover:not(.on):not(:disabled){
     background:color-mix(in srgb,var(--neutral-surface-layer-01) 60%,transparent);color:var(--neutral-text-default);box-shadow:none}
-  .tx-filters button.on,.period button.on,.txn-upload .tabs2 button.on,.pr-class-tabs button.on{
+  .tx-filters button.on,.period button.on,.txn-upload .tabs2 button.on{
     background:var(--neutral-surface-layer-01);color:var(--neutral-text-default);box-shadow:var(--core-elevation-1);font-weight:var(--typography-font-weight-semibold)}
-  .tx-filters button:disabled,.period button:disabled,.txn-upload .tabs2 button:disabled,.pr-class-tabs button:disabled{color:var(--theme-colors-neutral-400);cursor:not-allowed}
-  .tx-filters button:focus-visible,.period button:focus-visible,.txn-upload .tabs2 button:focus-visible,.pr-class-tabs button:focus-visible{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:var(--core-focusRing-offset);position:relative;z-index:1}
+  .tx-filters button:disabled,.period button:disabled,.txn-upload .tabs2 button:disabled{color:var(--theme-colors-neutral-400);cursor:not-allowed}
+  .tx-filters button:focus-visible,.period button:focus-visible,.txn-upload .tabs2 button:focus-visible{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:var(--core-focusRing-offset);position:relative;z-index:1}
 
   .list{display:flex;flex-direction:column;gap:var(--core-space-0);border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);overflow:hidden}
   .list-row{display:flex;justify-content:space-between;gap:var(--core-space-3);padding:var(--core-space-3) var(--core-space-4);border-bottom:1px solid var(--neutral-border-light);
@@ -1616,7 +1628,7 @@ this grey triplet is only for
     color:var(--neutral-text-subtle);cursor:pointer;text-align:left}
   .pr-nav button:hover{background:var(--core-sidebar-item-hoverBg);color:var(--neutral-text-default)}
   .pr-nav button.on{background:var(--core-sidebar-item-activeBg);color:var(--core-sidebar-item-activeText);font-weight:var(--typography-font-weight-semibold)}
-  /* Labels like "Employment Information"/"Employee Classification" wrap to
+  /* Labels like "Employment Information" can wrap to
      2 lines in this 240px sidebar; the icon stays centered against the full
      label block rather than tracking the first line. The roomier
      line-height keeps the wrapped text from looking cramped. */
@@ -1627,7 +1639,6 @@ this grey triplet is only for
   .pr-nav button.on .pr-nav-ico{background:var(--core-sidebar-icon-activeBg);color:var(--core-sidebar-icon-activeText)}
   .pr-nav button:focus-visible{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:-2px}
   .pr-main{min-width:0;max-width:760px;display:flex;flex-direction:column;gap:var(--core-space-4)}
-  .pr-main.pr-main-wide{max-width:none}
   .pr-hero{
     display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:var(--core-space-3);align-items:center;
     margin:var(--core-space-0) var(--core-space-0) var(--core-space-4);padding:var(--core-space-0) var(--core-space-0) var(--core-space-4);border-bottom:1px solid var(--neutral-border-light);background:none;
@@ -1774,8 +1785,6 @@ this grey triplet is only for
      .confirm-dialog-actions, .txn-actions). */
   .pr-savebar{display:flex;flex-direction:row-reverse;justify-content:flex-end;flex-wrap:wrap;gap:var(--core-space-2);margin-top:var(--core-space-4);padding-top:var(--core-space-4);border-top:1px solid var(--neutral-border-light)}
   .pr-savebar .btn{width:auto !important;min-width:92px}
-  .pr-class-tabs{flex-wrap:nowrap;overflow-x:auto;margin:var(--core-space-0) var(--core-space-0) var(--core-space-4)}
-  .pr-class-tabs button{flex:0 0 auto}
   .pr-history{list-style:none;margin:var(--core-space-0);padding:var(--core-space-0)}
   .pr-history li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:var(--core-space-3);align-items:stretch}
   .pr-history i{
@@ -1802,12 +1811,6 @@ this grey triplet is only for
   .pr-table tr:last-child td{border-bottom:none}
   .pr-table .num{text-align:right;font-variant-numeric:tabular-nums}
   .pr-table tbody tr:nth-child(even){background:var(--neutral-surface-layer-03)}
-  /* Fixed, even columns so switching Employee Classification tabs (whose
-     history rows carry different text lengths per category) doesn't reflow
-     column widths or misalign the header from the body -- was auto layout,
-     so each tab's table looked like it had different padding/alignment. */
-  .pr-class-history table{table-layout:fixed}
-  .pr-class-history th,.pr-class-history td{width:25%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* DS soft-badge pattern: a 1px tone border keeps both chips visible on
      either zebra stripe (the old Primary fill matched --surface-subtle and
      disappeared on every other row), and each text/fill pair clears WCAG AA
@@ -2355,6 +2358,27 @@ summary:focus-visible {
   outline-offset:var(--core-focusRing-offset);
   border-radius:var(--core-radius-xs);
 }
+
+/* Checkbox dropdown (components/common/MultiSelect) */
+.multi-select{position:relative;display:flex;flex-direction:column;gap:var(--core-space-2);min-width:170px}
+.multi-select-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--core-space-2);min-height:var(--core-size-control-md);
+  border:1px solid var(--core-color-border-control);border-radius:var(--core-radius-sm);background:var(--neutral-surface-layer-01);padding:var(--core-space-2) var(--core-space-3);
+  font:inherit;font-size:var(--typography-body-md-size);font-weight:var(--typography-font-weight-regular);color:var(--neutral-text-default);cursor:pointer}
+.multi-select-btn:hover{border-color:var(--neutral-border-strong);background:color-mix(in srgb,black 8%,var(--neutral-surface-layer-01))}
+.multi-select-btn:focus-visible{outline:none;border-color:var(--cds-focus-color);box-shadow:var(--cds-focus-glow)}
+.multi-select-btn svg{color:var(--neutral-text-subtle);flex:0 0 auto}
+.multi-select-menu{
+  position:absolute;top:calc(100% + 4px);left:0;z-index:20;min-width:240px;max-width:calc(100vw - var(--core-space-8));max-height:280px;overflow-y:auto;
+  background:var(--neutral-surface-layer-01);border:1px solid var(--neutral-border-light);border-radius:var(--core-radius-sm);box-shadow:var(--core-elevation-3);padding:var(--core-space-1)}
+.multi-select-row{
+  display:flex;align-items:center;gap:var(--core-space-2);padding:var(--core-space-2) var(--core-space-2);border-radius:var(--core-radius-sm);cursor:pointer;font-size:var(--typography-body-sm-size);min-height:44px}
+.multi-select-row:focus-visible{outline:var(--core-focusRing-width) solid var(--cds-focus-color);outline-offset:-2px}
+.multi-select-row:hover{background:color-mix(in srgb,var(--brand-text-primary-default) 18%,var(--core-color-surface-overlay))}
+.multi-select-row.all{font-weight:var(--typography-font-weight-bold);border-bottom:1px solid var(--neutral-border-light);border-radius:0;margin-bottom:var(--core-space-1);padding-bottom:var(--core-space-3)}
+.multi-select-row b{font-weight:var(--typography-font-weight-semibold);color:var(--neutral-text-default);display:block}
+.multi-select-row small{display:block;color:var(--neutral-text-subtle-light);font-size:var(--typography-caption-size);font-weight:var(--typography-font-weight-medium)}
+@media(max-width:760px){.multi-select{min-width:0}}
 
 /* ---------- Custom Select (replaces native <select>) ---------- */
 /* Document-style dropdown: a button that looks like a normal select field,
@@ -3453,7 +3477,7 @@ summary:focus-visible {
   box-sizing:border-box;flex:1 1 auto;min-width:0;width:100%;margin:0;
   padding:var(--core-space-2) var(--core-space-3);min-height:var(--core-size-control-md);
   border:1px solid var(--neutral-text-subtle-light);border-radius:0;background:var(--neutral-surface-layer-01);
-  color:var(--neutral-text-default);font-size:var(--typography-text14-regular-size);line-height:var(--typography-text14-regular-line-height);
+  color:var(--neutral-text-default);font-family:inherit;font-size:var(--typography-text14-regular-size);line-height:var(--typography-text14-regular-line-height);
   letter-spacing:0;text-align:right;text-overflow:ellipsis;box-shadow:none;
   transition:border-color var(--core-motion-duration-fast) ease,background var(--core-motion-duration-fast) ease}
 .cds-input-group-addon{
@@ -3474,6 +3498,7 @@ summary:focus-visible {
 .cds-input-group:focus-within{border-radius:var(--core-input-radius);box-shadow:var(--cds-focus-glow)}
 .cds-input-group:focus-within .cds-input,.cds-input-group:focus-within .cds-input-group-addon{border-color:var(--cds-focus-color)}
 /* Error. */
+.cds-input-group .cds-input[aria-invalid="true"]:hover:not(:disabled),.txn-field .cds-input-group .cds-input[aria-invalid="true"]:hover:not(:disabled){background:var(--neutral-surface-layer-01)}
 .cds-input-group:has(.cds-input[aria-invalid="true"]) .cds-input,
 .cds-input-group:has(.cds-input[aria-invalid="true"]) .cds-input-group-addon{border-color:var(--semantics-critical-border)}
 /* Disabled. */

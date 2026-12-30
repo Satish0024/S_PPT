@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Icon } from '../lib/icons'
-import { faExclamationTriangle, faCheck, faCopy, faInfoCircle, faPrint } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faCopy, faPrint } from '@fortawesome/free-solid-svg-icons'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import MobileStepper from '../components/common/MobileStepper.jsx'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
@@ -12,9 +12,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
 import Field, { FieldGroup } from '../components/common/Field.jsx'
 import LegalCopySlideover from '../components/transactions/LegalCopySlideover.jsx'
 import AmortizationScheduleSlideover from '../components/transactions/AmortizationScheduleSlideover.jsx'
-import AddInvestmentSlideover from '../components/transactions/AddInvestmentSlideover.jsx'
-import BuySellDetailsSlideover from '../components/transactions/BuySellDetailsSlideover.jsx'
-import InvestmentAllocationTable from '../components/transactions/InvestmentAllocationTable.jsx'
+import RebalanceFlow, { blankRebalance } from '../components/transactions/RebalanceFlow.jsx'
 import TransferFlow, { blankTransfer } from '../components/transactions/TransferFlow.jsx'
 import WithdrawalFlow, { blankWithdrawal } from '../components/transactions/WithdrawalFlow.jsx'
 import { useParticipant } from '../context/ParticipantContext.jsx'
@@ -30,7 +28,6 @@ import {
   LOAN_REPAYMENT_METHODS,
   LOAN_TERMS_COPY,
   LOAN_TYPES,
-  NAV_DISCLAIMER,
   REQUEST_DOC_REQUIREMENTS,
   ROLLOVER_PAYMENT_MODES,
   ROLLOVER_PLAN_TYPES,
@@ -43,10 +40,7 @@ import {
   generateTransactionId,
   recordRequest,
   TRANSACTION_TYPES,
-  hasRestrictedTransfer,
-  investmentsForSource,
   loanLimits,
-  sourcesFor,
   transactablePlans
 } from '../data/transactions.js'
 import '../styles/transactions.css'
@@ -78,7 +72,7 @@ const WIZARDS = {
     ]
   },
   rebalance: {
-    title: 'New Rebalance Request',
+    title: 'New Rebalance request',
     steps: [
       { id: 'details', title: 'Source Selection' },
       { id: 'summary', title: 'Rebalance Request Summary' }
@@ -139,13 +133,7 @@ function blankForm(type) {
     }
   }
   if (type === 'transfer') return { transfer: blankTransfer() }
-  // rebalance
-  return {
-    selectedSources: [],
-    allocations: {},
-    applySameElection: false,
-    futureElections: false
-  }
+  return blankRebalance()
 }
 
 // Keyed by request type: switching between request types without leaving
@@ -244,141 +232,143 @@ function TransactionRequestWizard() {
       <Header />
       <div className="layout">
         <Sidebar />
-        <div className="txn-wizard">
-          <aside className="txn-steps">
-            <Link to="/transactions" className="text-link back">
-              Back
-            </Link>
-            <h1>{wizard.title}</h1>
-            {/* An ordered list of buttons rather than clickable divs: steps
-                are navigation, not headings, and they have to be reachable
-                and operable from the keyboard. */}
-            <ol className="txn-step-list">
-              {wizard.steps.map((s, i) => {
-                const complete = i < stepIdx
-                const current = i === stepIdx
-                const enabled = i <= maxReached
-                return (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      className={`txn-step${complete ? ' complete' : ''}${current ? ' current' : ''}${enabled ? ' enabled' : ''}`}
-                      disabled={!enabled}
-                      aria-current={current ? 'step' : undefined}
-                      onClick={() => goTo(i)}
-                    >
-                      <span className="num" aria-hidden="true">
-                        {complete ? <Icon icon={faCheck} size={13} /> : i + 1}
-                      </span>
-                      <span className="txn-step-title">{s.title}</span>
-                      <span className="sr-only">
-                        {complete ? ' (completed)' : current ? ' (current step)' : ' (not yet available)'}
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-            <MobileStepper
-              steps={wizard.steps.map((s) => ({ id: s.id, title: s.title }))}
-              current={stepIdx}
-              isEnabled={(i) => i <= maxReached}
-              onSelect={goTo}
-            />
-          </aside>
+        {type === 'rebalance' ? (
+          <RebalanceFlow
+            mainRef={mainRef}
+            title={wizard.title}
+            step={step.id}
+            plan={plan}
+            form={form}
+            set={set}
+            onNext={next}
+            onBack={back}
+            onSubmit={submit}
+          />
+        ) : (
+          <div className="txn-wizard">
+            <aside className="txn-steps">
+              <Link to="/transactions" className="text-link back">
+                Back
+              </Link>
+              <h1>{wizard.title}</h1>
+              {/* An ordered list of buttons rather than clickable divs: steps
+                  are navigation, not headings, and they have to be reachable
+                  and operable from the keyboard. */}
+              <ol className="txn-step-list">
+                {wizard.steps.map((s, i) => {
+                  const complete = i < stepIdx
+                  const current = i === stepIdx
+                  const enabled = i <= maxReached
+                  return (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        className={`txn-step${complete ? ' complete' : ''}${current ? ' current' : ''}${enabled ? ' enabled' : ''}`}
+                        disabled={!enabled}
+                        aria-current={current ? 'step' : undefined}
+                        onClick={() => goTo(i)}
+                      >
+                        <span className="num" aria-hidden="true">
+                          {complete ? <Icon icon={faCheck} size={13} /> : i + 1}
+                        </span>
+                        <span className="txn-step-title">{s.title}</span>
+                        <span className="sr-only">
+                          {complete ? ' (completed)' : current ? ' (current step)' : ' (not yet available)'}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
+              <MobileStepper
+                steps={wizard.steps.map((s) => ({ id: s.id, title: s.title }))}
+                current={stepIdx}
+                isEnabled={(i) => i <= maxReached}
+                onSelect={goTo}
+              />
+            </aside>
 
-          {/* Every type uses the wide shell so the card fills the content area
-              like Transfer; field max-widths keep form controls from stretching. */}
-          <main ref={mainRef} className="txn-main txn-main-wide">
-            <div className="txn-plan-head">
-              <div>
-                <h2>{plan.name}</h2>
-                <p className="plan-meta">
-                  Plan ID {plan.meta?.match(/ID\s+(\S+)/i)?.[1] || plan.id} · Type {plan.type}
-                </p>
-              </div>
-              <div className="req-plan-stats">
+            {/* Every type uses the wide shell so the card fills the content area
+                like Transfer; field max-widths keep form controls from stretching. */}
+            <main ref={mainRef} className="txn-main txn-main-wide">
+              <div className="txn-plan-head">
                 <div>
-                  <span>Account Balance</span>
-                  <b>{formatMoney(planBalance(plan))}</b>
+                  <h2>{plan.name}</h2>
+                  <p className="plan-meta">
+                    Plan ID {plan.meta?.match(/ID\s+(\S+)/i)?.[1] || plan.id} · Type {plan.type}
+                  </p>
                 </div>
-                <div>
-                  <span>Vested Balance</span>
-                  <b>{formatMoney(planVested(plan))}</b>
+                <div className="req-plan-stats">
+                  <div>
+                    <span>Account Balance</span>
+                    <b>{formatMoney(planBalance(plan))}</b>
+                  </div>
+                  <div>
+                    <span>Vested Balance</span>
+                    <b>{formatMoney(planVested(plan))}</b>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {type === 'loan' && (
-              <LoanSteps
-                step={step.id}
-                plan={plan}
-                participant={participant}
-                form={form}
-                set={set}
-                onNext={next}
-                onBack={back}
-                onSubmit={submit}
-                onEdit={goTo}
-              />
-            )}
-            {type === 'withdrawal' && (
-              <WithdrawalFlow
-                step={step.id}
-                plan={plan}
-                plans={plans}
-                participant={participant}
-                form={form}
-                set={set}
-                onNext={next}
-                onBack={back}
-                onSubmit={submit}
-                onEdit={(id) => goTo(wizard.steps.findIndex((s) => s.id === id))}
-                onChangePlan={(id) => {
-                  setForm(blankForm(type))
-                  setStepIdx(0)
-                  setMaxReached(0)
-                  navigate(`/transactions/request/${type}?plan=${id}`, { replace: true })
-                }}
-              />
-            )}
-            {type === 'transfer' && (
-              <TransferFlow
-                step={step.id}
-                plan={plan}
-                form={form}
-                set={set}
-                onNext={next}
-                onBack={back}
-                onSubmit={submit}
-              />
-            )}
-            {type === 'rebalance' && (
-              <AllocationSteps
-                mode={type}
-                step={step.id}
-                plan={plan}
-                form={form}
-                set={set}
-                onNext={next}
-                onBack={back}
-                onSubmit={submit}
-              />
-            )}
-            {type === 'rollover' && (
-              <RolloverSteps
-                step={step.id}
-                plan={plan}
-                form={form}
-                set={set}
-                onNext={next}
-                onBack={back}
-                onSubmit={submit}
-                onEdit={goTo}
-              />
-            )}
-          </main>
-        </div>
+              {type === 'loan' && (
+                <LoanSteps
+                  step={step.id}
+                  plan={plan}
+                  participant={participant}
+                  form={form}
+                  set={set}
+                  onNext={next}
+                  onBack={back}
+                  onSubmit={submit}
+                  onEdit={goTo}
+                />
+              )}
+              {type === 'withdrawal' && (
+                <WithdrawalFlow
+                  step={step.id}
+                  plan={plan}
+                  plans={plans}
+                  participant={participant}
+                  form={form}
+                  set={set}
+                  onNext={next}
+                  onBack={back}
+                  onSubmit={submit}
+                  onEdit={(id) => goTo(wizard.steps.findIndex((s) => s.id === id))}
+                  onChangePlan={(id) => {
+                    setForm(blankForm(type))
+                    setStepIdx(0)
+                    setMaxReached(0)
+                    navigate(`/transactions/request/${type}?plan=${id}`, { replace: true })
+                  }}
+                />
+              )}
+              {type === 'transfer' && (
+                <TransferFlow
+                  step={step.id}
+                  plan={plan}
+                  form={form}
+                  set={set}
+                  onNext={next}
+                  onBack={back}
+                  onSubmit={submit}
+                />
+              )}
+              {type === 'rollover' && (
+                <RolloverSteps
+                  step={step.id}
+                  plan={plan}
+                  form={form}
+                  set={set}
+                  onNext={next}
+                  onBack={back}
+                  onSubmit={submit}
+                  onEdit={goTo}
+                />
+              )}
+            </main>
+          </div>
+        )}
       </div>
 
       {/* Pops up over the final summary step rather than replacing the page,
@@ -953,213 +943,6 @@ function AddBankDialog({ bank, onCancel, onSave }) {
         </div>
       </div>
     </div>
-  )
-}
-
-/* ---------------- Withdrawal / Distribution ---------------- */
-
-function AllocationSteps({ mode, step, plan, form, set, onNext, onBack, onSubmit }) {
-  const [addingTo, setAddingTo] = useState(null)
-  const [buySellFor, setBuySellFor] = useState(null)
-
-  const isRebalance = mode === 'rebalance'
-  const afterLabel = isRebalance ? 'After Rebalance' : 'After Transfer'
-  const sources = sourcesFor(plan)
-  const selectedSources = sources.filter((s) => form.selectedSources.includes(s.id))
-
-  const rowsFor = (source) => form.allocations[source.id] || []
-  const sumPct = (rows) => rows.reduce((sum, r) => sum + (+r.afterPct || 0), 0)
-  const ready =
-    selectedSources.length > 0 &&
-    selectedSources.every((s) => Math.round(sumPct(rowsFor(s))) === 100 && !hasRestrictedTransfer(rowsFor(s)))
-
-  const toggleSource = (source) => {
-    set((f) => {
-      const on = f.selectedSources.includes(source.id)
-      const selected = on
-        ? f.selectedSources.filter((id) => id !== source.id)
-        : [...f.selectedSources, source.id]
-      // Seed a source's rows the first time it's checked, starting the target
-      // percentages at the current holding so the table opens balanced.
-      const allocations = { ...f.allocations }
-      if (!on && !allocations[source.id]) {
-        allocations[source.id] = investmentsForSource(plan, source).map((r) => ({ ...r, afterPct: r.pct }))
-      }
-      return { selectedSources: selected, allocations }
-    })
-  }
-
-  const setPct = (sourceId, rowId, value) => {
-    const pct = Math.max(0, Math.min(100, +value || 0))
-    set((f) => {
-      const allocations = { ...f.allocations }
-      // "Apply same election to all selected sources" mirrors every edit into
-      // each selected source that holds the same fund.
-      const targets = f.applySameElection ? f.selectedSources : [sourceId]
-      targets.forEach((id) => {
-        if (!allocations[id]) return
-        allocations[id] = allocations[id].map((r) => (r.id === rowId ? { ...r, afterPct: pct } : r))
-      })
-      return { allocations }
-    })
-  }
-
-  const addInvestments = (sourceId, picks) => {
-    set((f) => {
-      const allocations = { ...f.allocations }
-      const existing = allocations[sourceId] || []
-      allocations[sourceId] = [
-        ...existing,
-        ...picks.map((p) => ({ id: p.id, name: p.name, nav: p.nav, units: 0, amount: 0, pct: 0, afterPct: 0 }))
-      ]
-      return { allocations }
-    })
-    setAddingTo(null)
-  }
-
-  const sourcePanels = selectedSources.map((source) => {
-    const rows = rowsFor(source)
-    return (
-      <div key={source.id} className="alloc-panel">
-        <div className="alloc-panel-head">
-          <div>
-            <b>{source.name} investments</b>
-            <span>{String(rows.length).padStart(2, '0')} Investment(s)</span>
-          </div>
-          {isRebalance ? (
-            <button type="button" className="txn-summary-edit" onClick={() => setBuySellFor(source)}>
-              View Buy/sell details
-            </button>
-          ) : (
-            step === 'details' && (
-              <button type="button" className="btn btn-secondary btn-sm alloc-add-btn" onClick={() => setAddingTo(source)}>
-                Add investment
-              </button>
-            )
-          )}
-        </div>
-
-        {isRebalance && (
-          <p className="alloc-nav-note">
-            <Icon icon={faExclamationTriangle} size={13} /> {NAV_DISCLAIMER}
-          </p>
-        )}
-
-        <InvestmentAllocationTable
-          rows={rows}
-          sourceTotal={source.amount}
-          afterLabel={afterLabel}
-          editable={step === 'details'}
-          onChangePct={(rowId, value) => setPct(source.id, rowId, value)}
-        />
-      </div>
-    )
-  })
-
-  if (step === 'details') {
-    return (
-      <div className="txn-card">
-        <h3>Source Selection</h3>
-
-        <div className="alloc-sources">
-          <b>Sources</b>
-          <p className="hint">Select sources need to be {isRebalance ? 'rebalanced' : 'transferred'}</p>
-          <div className="alloc-source-grid">
-            {sources.map((s) => {
-              const on = form.selectedSources.includes(s.id)
-              return (
-                <label key={s.id} className={`alloc-source${on ? ' on' : ''}`}>
-                  <input type="checkbox" checked={on} onChange={() => toggleSource(s)} />
-                  <span>
-                    <b>{s.name}</b>
-                    <small>{formatMoney(s.amount)}</small>
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="alloc-inv-head">
-          <div>
-            <b>Investments</b>
-            <p className="hint">Following investments will be {isRebalance ? 'rebalanced' : 'transferred'}</p>
-          </div>
-          {!isRebalance && (
-            <label className="alloc-apply-all">
-              <input
-                type="checkbox"
-                checked={form.applySameElection}
-                disabled={form.selectedSources.length < 2}
-                onChange={(e) => set({ applySameElection: e.target.checked })}
-              />
-              <span>Apply same election to all selected sources</span>
-            </label>
-          )}
-        </div>
-
-        {sourcePanels.length ? (
-          sourcePanels
-        ) : (
-          <div className="wd-note">Select at least one source to choose how it should be allocated.</div>
-        )}
-
-        <div className="txn-actions">
-          <button type="button" className="btn btn-primary" disabled={!ready} onClick={onNext}>
-            Continue
-          </button>
-        </div>
-
-        {addingTo && (
-          <AddInvestmentSlideover
-            existingIds={rowsFor(addingTo).map((r) => r.id)}
-            onClose={() => setAddingTo(null)}
-            onSave={(picks) => addInvestments(addingTo.id, picks)}
-          />
-        )}
-        {buySellFor && (
-          <BuySellDetailsSlideover
-            sourceName={buySellFor.name}
-            rows={rowsFor(buySellFor)}
-            sourceTotal={buySellFor.amount}
-            onClose={() => setBuySellFor(null)}
-          />
-        )}
-      </div>
-    )
-  }
-
-  return (
-    <SummaryStep
-      title={isRebalance ? 'Rebalance Request Summary' : 'Transfer Request Summary'}
-      onBack={onBack}
-      onSubmit={onSubmit}
-    >
-      <div className="alloc-inv-head">
-        <b>Sources &amp; Investments</b>
-        {!isRebalance && (
-          <label className="alloc-apply-all">
-            <input
-              type="checkbox"
-              checked={form.futureElections}
-              onChange={(e) => set({ futureElections: e.target.checked })}
-            />
-            <span>Update same investment elections for future contributions</span>
-          </label>
-        )}
-      </div>
-
-      {sourcePanels}
-
-      {buySellFor && (
-        <BuySellDetailsSlideover
-          sourceName={buySellFor.name}
-          rows={rowsFor(buySellFor)}
-          sourceTotal={buySellFor.amount}
-          onClose={() => setBuySellFor(null)}
-        />
-      )}
-    </SummaryStep>
   )
 }
 

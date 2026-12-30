@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Icon } from '../lib/icons'
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { useParticipant } from '../context/ParticipantContext.jsx'
 import { DOCUMENT_TYPES, PLAN_DOCS, STATEMENTS } from '../data/documents.js'
 import { addGeneratedStatement, getGeneratedStatements } from '../lib/generatedStatements.js'
@@ -9,6 +7,7 @@ import { downloadDocumentFile } from '../lib/downloadDocument.js'
 import Toast from '../components/common/Toast.jsx'
 import Select, { Option } from '../components/common/Select.jsx'
 import DatePicker from '../components/common/DatePicker.jsx'
+import MultiSelect from '../components/common/MultiSelect.jsx'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import '../styles/documents.css'
@@ -22,82 +21,6 @@ const STATEMENT_PERIODS = [
 
 function toDateInput(d) {
   return d.toISOString().slice(0, 10)
-}
-
-function MultiSelect({ label, options, selected, onChange, getLabel = (o) => o, getSub, getKey = (o) => o }) {
-  const [open, setOpen] = useState(false)
-  const labelId = useId()
-  const ref = useRef(null)
-
-  const allChecked = options.length > 0 && selected.length === options.length
-  const summary = selected.length === 0 || allChecked ? 'All' : selected.length === 1 ? getLabel(selected[0]) : `${selected.length} selected`
-
-  const toggle = (key) => {
-    onChange(selected.some((s) => getKey(s) === key) ? selected.filter((s) => getKey(s) !== key) : [...selected, options.find((o) => getKey(o) === key)])
-  }
-  const toggleAll = () => onChange(allChecked ? [] : [...options])
-
-  // Close on outside click - use mousedown to catch before any focus change
-  useEffect(() => {
-    if (!open) return
-    const handleOutsideClick = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false)
-      }
-    }
-    // Use mousedown instead of click to fire before focus changes
-    document.addEventListener('mousedown', handleOutsideClick)
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [open])
-
-  // Close on Escape
-  useEffect(() => {
-    if (!open) return
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', handleEscape)
-    return () => document.removeEventListener('keydown', handleEscape)
-  }, [open])
-
-  return (
-    <div className="multi-select" ref={ref}>
-      <span className="field-label" id={labelId}>
-        {label}
-      </span>
-      <button
-        type="button"
-        className="multi-select-btn"
-        aria-labelledby={`${labelId} ${labelId}-value`}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span id={`${labelId}-value`}>{summary}</span>
-        <Icon icon={faChevronDown} size={15} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="multi-select-menu" role="listbox" aria-labelledby={labelId}>
-          <label className="multi-select-row all">
-            <input type="checkbox" checked={allChecked} onChange={toggleAll} />
-            Select All
-          </label>
-          {options.map((opt) => {
-            const key = getKey(opt)
-            return (
-              <label className="multi-select-row" key={key}>
-                <input type="checkbox" checked={selected.some((s) => getKey(s) === key)} onChange={() => toggle(key)} />
-                <span>
-                  <b>{getLabel(opt)}</b>
-                  {getSub ? <small>{getSub(opt)}</small> : null}
-                </span>
-              </label>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
 }
 
 function StatementModal({ plans, onClose, onGenerate }) {

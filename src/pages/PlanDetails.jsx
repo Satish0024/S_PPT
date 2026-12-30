@@ -17,6 +17,8 @@ import {
 } from '../data/participants'
 import { PlanStats } from '../components/dashboard/PlanCard.jsx'
 import { DeferralEditor } from './Enrollment.jsx'
+import { SOURCE_NAMES, sourceConfig } from '../data/sourceConfig.js'
+import { electionText, money0 } from '../lib/deferral.js'
 import { InvestmentEditor } from './Investments.jsx'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFocusTrap } from '../hooks/useFocusTrap'
@@ -45,6 +47,27 @@ const DEFAULT_FUNDS = [
 ]
 
 const pct = (n) => Math.round((+n || 0) * 10) / 10 + '%'
+const stepText = (inc, cap, unit) => (unit === '$' ? `+${money0(inc)} until ${money0(cap)}` : `+${pct(inc)} until ${pct(cap)}`)
+const deferralRows = (d) => [
+  [SOURCE_NAMES.pre, electionText(d?.pre, d?.units?.pre, sourceConfig().pre)],
+  [SOURCE_NAMES.roth, electionText(d?.roth, d?.units?.roth, sourceConfig().roth)]
+]
+const increaseRows = (ai) =>
+  [
+    [SOURCE_NAMES.pre, 'pre', ai.incPre, ai.capPre],
+    [SOURCE_NAMES.roth, 'roth', ai.incRoth, ai.capRoth]
+  ].map(([name, src, inc, cap]) => {
+    // As set, in the source's own unit; incPre and the rest are % of the whole paycheck.
+    const own = ai.amounts?.[src]
+    return [name, ai.sources?.[src] === false ? 'Not included' : own ? stepText(own.inc, own.cap, ai.units?.[src]) : stepText(inc ?? ai.inc, cap ?? ai.cap, '%')]
+  })
+const DetailItems = ({ rows }) =>
+  rows.map(([name, text]) => (
+    <li key={name}>
+      <span>{name}</span>
+      <b>{text}</b>
+    </li>
+  ))
 const fundRows = (alloc) => Object.entries(alloc || {}).filter(([, v]) => +v > 0)
 const planCode = (meta) => String(meta || '').match(/ID\s+(\d+)/i)?.[1] || '—'
 const canDefer = (plan) => /401|deferred/i.test(`${plan.type} ${plan.id}`)
@@ -301,18 +324,7 @@ export default function PlanDetails() {
                         </button>
                       </div>
                       <ul className="detail-rows">
-                        <li>
-                          <span>Pre-Tax</span>
-                          <b>
-                            {pct(deferral.pre)}
-                          </b>
-                        </li>
-                        <li>
-                          <span>Roth</span>
-                          <b>
-                            {pct(deferral.roth)}
-                          </b>
-                        </li>
+                        <DetailItems rows={deferralRows(deferral)} />
                       </ul>
                       <h3 className="src-label">Auto increase</h3>
                       {skippedAi ? (
@@ -323,22 +335,7 @@ export default function PlanDetails() {
                             <span>Cycle</span>
                             <b>{CYCLES[autoInc.cycle] || 'Calendar year'}</b>
                           </li>
-                          <li>
-                            <span>Pre-Tax</span>
-                            <b>
-                              {autoInc.sources?.pre === false
-                                ? 'Not included'
-                                : `+${pct(autoInc.incPre ?? autoInc.inc)} until ${pct(autoInc.capPre ?? autoInc.cap)}`}
-                            </b>
-                          </li>
-                          <li>
-                            <span>Roth</span>
-                            <b>
-                              {autoInc.sources?.roth === false
-                                ? 'Not included'
-                                : `+${pct(autoInc.incRoth ?? autoInc.inc)} until ${pct(autoInc.capRoth ?? autoInc.cap)}`}
-                            </b>
-                          </li>
+                          <DetailItems rows={increaseRows(autoInc)} />
                         </ul>
                       )}
                     </>
@@ -421,7 +418,7 @@ export default function PlanDetails() {
                       ) : (
                         ['pre', 'roth'].map((src) => (
                           <div key={src}>
-                            <h3 className="src-label">{src === 'pre' ? 'Pre-Tax' : 'Roth'}</h3>
+                            <h3 className="src-label">{SOURCE_NAMES[src]}</h3>
                             <FundList
                               rows={fundRows(savedInv?.bySource?.[src])}
                               sdbOn={!!sdbInfo?.enabled}
@@ -513,14 +510,7 @@ export default function PlanDetails() {
                 </Link>
               </div>
               <ul className="detail-rows">
-                <li>
-                  <span>Pre-Tax</span>
-                  <b>{pct(deferral?.pre)}</b>
-                </li>
-                <li>
-                  <span>Roth</span>
-                  <b>{pct(deferral?.roth)}</b>
-                </li>
+                <DetailItems rows={deferralRows(deferral)} />
               </ul>
               <h3 className="src-label">Investments</h3>
               <FundList rows={funds} />
