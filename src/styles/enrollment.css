@@ -933,9 +933,8 @@ button.opt { width:100%; text-align:left; color:inherit; appearance:none; -webki
 .dl-track{position:relative;display:flex;height:var(--core-space-2);border-radius:var(--core-radius-sm);overflow:hidden;background:var(--neutral-surface-layer-03);box-shadow:inset 0 0 0 var(--core-border-width-default) var(--neutral-border-light)}
 .dl-seg{flex:0 0 auto;height:100%}
 .dl-seg{background:var(--brand-background-primary-strong)}
-.dl.is-over .dl-seg{background:var(--semantics-critical-background-strong)}
-:root[data-theme="dark"] .dl.is-over .dl-seg{background:var(--semantics-critical-border)} /* the strong red is too dim on the dark card */
-.dl-mark{position:absolute;top:calc(var(--core-space-1) * -1);bottom:calc(var(--core-space-1) * -1);width:2px;margin-left:-1px;background:var(--neutral-text-default)}
+.dl-seg.over{background:var(--semantics-critical-background-strong)}
+:root[data-theme="dark"] .dl-seg.over{background:var(--semantics-critical-border)} /* the strong red is too dim on the dark card */
 .dl-left{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--core-space-1);font-weight:var(--typography-font-weight-bold);color:var(--neutral-text-default)}
 .dl.is-full .dl-left{color:var(--semantics-success-text)}
 .dl.is-over .dl-left{color:var(--semantics-critical-text)}

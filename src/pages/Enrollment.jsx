@@ -290,12 +290,15 @@ export function DeferralEditor({
   const sumOver = barSum > 100 + HALF_DOLLAR
   const barFull = !sumOver && 100 - barSum < HALF_DOLLAR
   const barGap = Math.abs(100 - barSum)
+  // Over 100%, the red part is what the source typed last takes of the bar.
+  const lastRow = rowsIn(unitNow).find((r) => r.id === (lastEdited || 'roth'))
   const limit = {
     total: barSum,
+    within: Math.max(0, barSum - count.points(rateIn(lastRow.id), lastRow.c, lastRow.dollar)),
     // The tick means all is well, so every amount must be valid too.
     status: sumOver ? 'over' : barFull && !outOfRange ? 'full' : 'ok',
     text: `${moneyC(payOf(total))} per paycheck in all`,
-    leftText: barFull ? '100% used' : `${barGap < 0.05 ? 'Under 0.1%' : pct(barGap)} ${sumOver ? 'over' : 'left'}`
+    leftText: barFull ? '100% used' : `${barGap < 0.05 ? 'Under 0.1%' : pct(barGap)} ${sumOver ? 'exceeded' : 'left'}`
   }
   const usingPlan = bothPct && pre === PLAN_PRE && roth === PLAN_ROTH
   const skipping = aiMode === 'skip'
